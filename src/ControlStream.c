@@ -1831,8 +1831,13 @@ int startControlStream(void) {
         // The 3DS can take a bit longer to set up when starting fresh
         enet_peer_timeout(peer, 2, 60000, 60000);
 #else
-        // Set the peer timeout to 10 seconds and limit backoff to 2x RTT
-        enet_peer_timeout(peer, 2, 10000, 10000);
+        // Preserve the legacy timeout unless the caller explicitly selects one.
+        // A bounded shorter timeout permits prompt recovery after a host session
+        // disappears without being able to send its termination packet.
+        enet_uint32 timeoutMs = StreamConfig.controlDisconnectTimeoutMs >= 1000 &&
+                               StreamConfig.controlDisconnectTimeoutMs <= 60000 ?
+                               (enet_uint32)StreamConfig.controlDisconnectTimeoutMs : 10000;
+        enet_peer_timeout(peer, 2, timeoutMs, timeoutMs);
 #endif
     }
     else {

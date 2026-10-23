@@ -100,6 +100,10 @@ typedef struct _STREAM_CONFIGURATION {
     // in /launch and /resume requests.
     char remoteInputAesKey[16];
     char remoteInputAesIv[16];
+
+    // ENet control-channel silence timeout in milliseconds (1000..60000).
+    // Zero keeps the platform default. This does not shorten connection setup.
+    int controlDisconnectTimeoutMs;
 } STREAM_CONFIGURATION, *PSTREAM_CONFIGURATION;
 
 // Use this function to zero the stream configuration when allocated on the stack or heap
